@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTK · 轨迹回放</title>
+<style>
+:root{color-scheme:light;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#23334a;background:#edf2f7}
+*{box-sizing:border-box}body{max-width:1240px;margin:auto;padding:32px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:20px}
+h1{font-size:30px;margin:0;letter-spacing:-.5px}.eyebrow{font-size:11px;letter-spacing:3px;color:#168a80;font-weight:700}p{margin:6px 0 20px;color:#63738a}
+.badge{font-size:12px;background:#deeee9;color:#17665e;border-radius:20px;padding:6px 14px}.panel{background:white;border:1px solid #dce4ee;border-radius:16px;padding:22px;box-shadow:0 6px 24px #23334a05}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}button,select{font:inherit;border:1px solid #cad6e3;border-radius:8px;padding:7px 14px;background:white;color:#23334a;cursor:pointer}button.primary{background:#168a80;color:white;border-color:#168a80}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #86c8c1;outline-offset:3px}
+.seek{display:flex;gap:15px;align-items:center;margin-bottom:20px}.seek label{white-space:nowrap}.seek input{width:100%;accent-color:#168a80}.seek output{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;color:#63738a}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:24px}canvas{display:block;width:100%;height:520px;background:#fcfdff;border-radius:8px}aside h2{font-size:12px;letter-spacing:1px;margin:0 0 14px;color:#63738a}dl{margin:0}dt{font-size:12px;color:#63738a;margin-top:15px}dd{margin:2px 0;font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere}.status{font-size:25px;font-weight:650}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;margin-top:18px}.dot{display:inline-block;border-radius:50%;width:8px;height:8px;margin-right:6px}.note{font-size:12px;color:#63738a;margin-top:16px}.links{display:flex;gap:20px;margin-top:18px}a{color:#168a80}#message{min-height:1.6em}
+@media(max-width:760px){body{padding:20px 12px}.layout{grid-template-columns:1fr}canvas{height:400px}aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}aside h2{grid-column:1/-1}header{align-items:start}h1{font-size:25px}}
+</style>
+<header><div><div class="eyebrow">RTK OUTPUT INSPECTION</div><h1>轨迹回放</h1><p>按 GPST 播放已保存的定位结果，检查位置变化与解状态。</p></div><span class="badge">离线 · 无网络依赖</span></header>
+<main class="panel">
+<div class="controls"><button id="play" class="primary" type="button">播放</button><button id="reset" type="button">回到起点</button>
+<label>倍速 <select id="speed"><option value="1">1×</option><option value="10">10×</option><option value="60" selected>60×</option><option value="300">300×</option></select></label>
+<label>视图 <select id="view"><option value="all">全范围</option><option value="fixed">Fixed 细节</option></select></label>
+<label><input type="checkbox" id="context" checked> 显示完整轨迹背景</label></div>
+<div class="seek"><label for="seek">历元</label><input type="range" id="seek" min="0" value="0" step="1"><output id="progress" for="seek"></output></div>
+<div class="layout"><section><canvas id="plot" aria-label="ENU 平面轨迹：横轴 East，纵轴 North；下方文字显示当前坐标和状态" role="img"></canvas><div class="legend" id="legend"></div><div class="note" id="message" aria-live="polite"></div></section>
+<aside><h2>当前历元 / GPST</h2><div><div id="status" class="status"></div><dl><dt>GPST 秒</dt><dd id="gpst"></dd><dt>历时</dt><dd id="elapsed"></dd><dt>East / North / Up (m)</dt><dd id="enu"></dd></dl></div>
+<div><dl><dt>Ambiguity Ratio</dt><dd id="ratio"></dd><dt>NIS</dt><dd id="nis"></dd><dt>固定决策</dt><dd id="reason"></dd><dt>坐标原点</dt><dd id="origin"></dd></dl></div></aside></div>
+<div class="note">连线在无效坐标和时间缺口处断开。橙色外圈标出超出当前视图的历元。静态采集的轨迹表示解算位置变化；参考坐标与质量指标不能单独认证真实动态精度。</div>
+<nav class="links"><a href="scatter_enu.png">静态散点</a><a href="quality_timeseries.png">质量时序</a><a href="diagnostics.png">诊断汇总</a><a href="report.json">统计与来源</a></nav>
+</main>
+<script id="rtk-data" type="application/json">__RTK_DATA__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("rtk-data").textContent), points=data.points;
+const $=id=>document.getElementById(id), canvas=$("plot"), ctx=canvas.getContext("2d"), breaks=new Set(data.breaks);
+// Python 将完整历元序列内嵌到上一段 JSON；无需修改这里即可更换输入数据。
+let index=0,playing=false,clock=0,lastStamp=null,animationFrame=null;
+$("seek").max=points.length-1;$("origin").textContent=data.reference.label;
+for(const [name,color] of Object.entries(data.colors)){const item=document.createElement("span"),dot=document.createElement("i");dot.className="dot";dot.style.background=color;item.append(dot,document.createTextNode(name.toUpperCase()));$("legend").append(item)}
+function bounds(){let rows=points.filter(p=>p.enu&&($("view").value!=="fixed"||p.status==="fixed"));if(!rows.length)rows=points.filter(p=>p.enu);let minE=Infinity,maxE=-Infinity,minN=Infinity,maxN=-Infinity;for(const p of rows){minE=Math.min(minE,p.enu[0]);maxE=Math.max(maxE,p.enu[0]);minN=Math.min(minN,p.enu[1]);maxN=Math.max(maxN,p.enu[1])}return{e:(minE+maxE)/2,n:(minN+maxN)/2,span:Math.max(maxE-minE,maxN-minN,.002)*1.2}}
+function draw(){const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const w=rect.width,h=rect.height,b=bounds(),pad=58,scale=Math.min(w-2*pad,h-2*pad)/b.span;
+ const xy=p=>[w/2+(p[0]-b.e)*scale,h/2-(p[1]-b.n)*scale];ctx.fillStyle="#fcfdff";ctx.fillRect(0,0,w,h);ctx.font="11px system-ui";ctx.strokeStyle="#e2e9f1";ctx.lineWidth=1;ctx.fillStyle="#63738a";
+ for(let k=-2;k<=2;k++){let a=b.e+k*b.span/5,c=b.n+k*b.span/5,x=xy([a,b.n])[0],y=xy([b.e,c])[1];ctx.beginPath();ctx.moveTo(x,pad/2);ctx.lineTo(x,h-pad);ctx.stroke();ctx.fillText(a.toFixed(4),x-20,h-pad+20);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad/2,y);ctx.stroke();ctx.fillText(c.toFixed(4),3,y+4)}ctx.fillText("East offset (m)",w/2-40,h-10);ctx.fillText("North offset (m)",pad,16);
+ ctx.save();ctx.beginPath();ctx.rect(pad/2,20,w-pad/2-10,h-pad-20);ctx.clip();
+ function trail(end,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();let connected=false;for(let i=0;i<=end;i++){const p=points[i];if(!p.enu){connected=false;continue}const [x,y]=xy(p.enu);if(!connected||breaks.has(i))ctx.moveTo(x,y);else ctx.lineTo(x,y);connected=true}ctx.stroke()}
+ if($("context").checked)trail(points.length-1,"#d4dde8",1);trail(index,"#7c90aa",1.2);
+ for(let i=0;i<=index;i++){if(!points[i].enu)continue;const [x,y]=xy(points[i].enu);ctx.fillStyle=data.colors[points[i].status];ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.restore();
+ const p=points[index];$("message").textContent="";if(p.enu){let [x,y]=xy(p.enu),outside=x<pad/2||x>w-10||y<20||y>h-pad;x=Math.max(pad/2,Math.min(w-10,x));y=Math.max(20,Math.min(h-pad,y));ctx.strokeStyle=outside?"#de9b2c":data.colors[p.status];ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.stroke();if(outside)$("message").textContent="当前历元超出 Fixed 细节视图，可切换全范围查看。"}else $("message").textContent="当前历元无有效坐标，轨迹在此断开。";
+ $("status").textContent=p.status.toUpperCase();$("status").style.color=data.colors[p.status];$("gpst").textContent=p.gpst;$("elapsed").textContent=p.t.toFixed(3)+" s";$("enu").textContent=p.enu?p.enu.map(x=>x.toFixed(4)).join(" / "):"无有效坐标";$("ratio").textContent=p.ratio===null?"未提供":p.ratio.toFixed(3);$("nis").textContent=p.nis===null?"未提供":p.nis.toFixed(3);$("reason").textContent=p.fix_reason||"未提供";$("progress").textContent=(index+1)+" / "+points.length;$("seek").value=index;
+}
+// 按真实历元间隔推进播放时钟；停止时取消待执行帧，避免快速切换产生多个动画循环。
+function stop(){playing=false;$("play").textContent="播放";lastStamp=null;if(animationFrame!==null)cancelAnimationFrame(animationFrame);animationFrame=null}
+function tick(stamp){if(!playing)return;if(lastStamp!==null)clock+=(stamp-lastStamp)/1000*Number($("speed").value);lastStamp=stamp;while(index<points.length-1&&points[index+1].t<=clock)index++;draw();if(index===points.length-1)stop();else animationFrame=requestAnimationFrame(tick)}
+$("play").onclick=()=>{if(playing){stop();return}if(index===points.length-1){index=0;clock=points[0].t}playing=true;lastStamp=null;$("play").textContent="暂停";animationFrame=requestAnimationFrame(tick)};
+$("reset").onclick=()=>{stop();index=0;clock=points[0].t;draw()};$("seek").oninput=()=>{stop();index=Number($("seek").value);clock=points[index].t;draw()};$("view").onchange=draw;$("context").onchange=draw;
+new ResizeObserver(draw).observe(canvas);draw();
+</script>
+</html>

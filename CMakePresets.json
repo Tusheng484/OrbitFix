@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "ucrt64-base",
+      "hidden": true,
+      "generator": "MinGW Makefiles",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++.exe",
+        "CMAKE_MAKE_PROGRAM": "mingw32-make.exe"
+      }
+    },
+    {
+      "name": "ucrt64-debug",
+      "inherits": "ucrt64-base",
+      "binaryDir": "${sourceDir}/build/ucrt64-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "ucrt64-release",
+      "inherits": "ucrt64-base",
+      "binaryDir": "${sourceDir}/build/ucrt64-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "ucrt64-debug",
+      "configurePreset": "ucrt64-debug",
+      "jobs": 2
+    },
+    {
+      "name": "ucrt64-release",
+      "configurePreset": "ucrt64-release",
+      "jobs": 2
+    }
+  ]
+}

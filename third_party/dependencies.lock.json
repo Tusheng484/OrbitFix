@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "dependencies": [
+    {
+      "name": "Eigen",
+      "version": "3.4.0",
+      "directory": "eigen-3.4.0",
+      "required_file": "Eigen/Core",
+      "archive": "eigen-3.4.0.tar.gz",
+      "url": "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz",
+      "sha256": "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72",
+      "license": "MPL-2.0; bundled license texts retained; EIGEN_MPL2_ONLY enabled"
+    },
+    {
+      "name": "nlohmann/json",
+      "version": "3.12.0",
+      "directory": "json",
+      "required_file": "single_include/nlohmann/json.hpp",
+      "archive": "json-3.12.0.tar.xz",
+      "url": "https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz",
+      "sha256": "42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa",
+      "license": "MIT"
+    }
+  ]
+}
