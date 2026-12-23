@@ -44,7 +44,7 @@ const MainLayout: React.FC = () => {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, height: 62, px: 2.25, color: 'primary.main', '@media (max-width:1100px)': { px: 2.5 } }}>
         <GpsFixedIcon aria-hidden="true" sx={{ fontSize: 26 }} />
         <Box sx={{ '@media (max-width:1100px)': { display: 'none' } }}>
-          <Typography sx={{ fontWeight: 800, letterSpacing: 0.3, lineHeight: 1.2 }}>RTK 控制台</Typography>
+          <Typography sx={{ fontWeight: 800, letterSpacing: 0.3, lineHeight: 1.2 }}>OrbitFix</Typography>
           <Typography variant="caption" color="text.secondary">GNSS  /  0.2</Typography>
         </Box>
       </Box>

@@ -1,9 +1,9 @@
 {
-  "name": "rtk-desktop-console",
-  "productName": "RTK 控制台",
+  "name": "orbitfix-desktop",
+  "productName": "OrbitFix",
   "version": "0.3.0",
   "license": "MIT",
-  "description": "Secure local desktop console for the RTK solver.",
+  "description": "Desktop console for the OrbitFix GNSS positioning engine.",
   "main": ".vite/build/main.js",
   "scripts": {
     "dev": "electron-forge start",

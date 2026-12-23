@@ -1,8 +1,8 @@
-# RTK-program
+# OrbitFix
 
 [English](README.md) · 简体中文
 
-RTK-program 可处理 GNSS 观测文件和接收机实时数据。使用 C++17 命令行工具可以批量解算，使用 Windows 桌面控制台可以配置基站和流动站、监测解状态并查看轨迹。
+OrbitFix 可处理 GNSS 观测文件和接收机实时数据。使用 C++17 命令行工具可以批量解算，使用 Windows 桌面控制台可以配置基站和流动站、监测解状态并查看轨迹。
 
 - 读取 RINEX 3 文件、NovAtel OEM 二进制文件和 TCP 数据流。
 - 支持 GPS、北斗和 Galileo 的静态与动态解算。
@@ -101,4 +101,4 @@ python tools/visualization/visualize_rtk.py outputs/solution.jsonl --output-dir 
 
 ## 许可证
 
-RTK-program 采用 [MIT 许可证](LICENSE)。构建依赖为 [Eigen](https://eigen.tuxfamily.org/) (MPL-2.0) 和 [nlohmann/json](https://github.com/nlohmann/json) (MIT)。桌面端与 Python 依赖各自沿用原许可证。IGS 卫星元数据按提供方的使用条款使用。
+OrbitFix 采用 [MIT 许可证](LICENSE)。构建依赖为 [Eigen](https://eigen.tuxfamily.org/) (MPL-2.0) 和 [nlohmann/json](https://github.com/nlohmann/json) (MIT)。桌面端与 Python 依赖各自沿用原许可证。IGS 卫星元数据按提供方的使用条款使用。

@@ -1,8 +1,8 @@
-# RTK-program
+# OrbitFix
 
 English · [简体中文](README.zh-CN.md)
 
-RTK-program processes GNSS observations from files or live receivers. Use the C++17 command line for batch jobs or the Windows desktop console to configure a base and rover, monitor solutions and review trajectories.
+OrbitFix processes GNSS observations from files or live receivers. Use the C++17 command line for batch jobs or the Windows desktop console to configure a base and rover, monitor solutions and review trajectories.
 
 - Read RINEX 3 files and NovAtel OEM binary logs or TCP streams.
 - Process GPS, BeiDou and Galileo observations in static or kinematic mode.
@@ -101,4 +101,4 @@ python tools/visualization/visualize_rtk.py outputs/solution.jsonl --output-dir 
 
 ## License
 
-RTK-program is available under the [MIT License](LICENSE). The build uses [Eigen](https://eigen.tuxfamily.org/) (MPL-2.0) and [nlohmann/json](https://github.com/nlohmann/json) (MIT). Desktop and Python dependencies retain their own licenses. IGS satellite metadata follows the provider’s terms.
+OrbitFix is available under the [MIT License](LICENSE). The build uses [Eigen](https://eigen.tuxfamily.org/) (MPL-2.0) and [nlohmann/json](https://github.com/nlohmann/json) (MIT). Desktop and Python dependencies retain their own licenses. IGS satellite metadata follows the provider’s terms.

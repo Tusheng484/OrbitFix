@@ -36,7 +36,7 @@ int check_config(const std::filesystem::path& path, bool validate_paths = false)
     }
     const auto& fix = cfg.ambiguity.options;
     const nlohmann::json result = {
-        {"status", "ok"}, {"version", RTK_PROGRAM_VERSION}, {"systems", cfg.systems},
+        {"status", "ok"}, {"version", ORBITFIX_VERSION}, {"systems", cfg.systems},
         {"tcp", cfg.input.rover.tcp.has_value()}, {"overwrite", cfg.output.overwrite},
         {"catalog_checked", cfg.input.bds_orbit_catalog.has_value()},
         {"ambiguity_enabled", cfg.ambiguity.enabled}, {"allow_partial", fix.allow_partial},
@@ -140,7 +140,7 @@ int main(int argc, char* argv[]) {
     }
     const std::string_view command{argv[1]};
     if (command == "--help") {
-        std::cout << "RTK positioning engine and data processing toolchain\n"
+        std::cout << "OrbitFix GNSS positioning engine\n"
                      "Usage: rtk_cli <command> [options]\n\n"
                      "Core Commands:\n"
                      "  validate-config --config FILE   Also validate input and output paths without solving\n"
@@ -163,7 +163,7 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     if (command == "--version") {
-        std::cout << "rtk_cli " RTK_PROGRAM_VERSION "\n";
+        std::cout << "rtk_cli " ORBITFIX_VERSION "\n";
         return 0;
     }
     if (command == "--self-check") {

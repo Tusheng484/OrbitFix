@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(rtk_program VERSION 0.3.0 LANGUAGES CXX)
+project(OrbitFix VERSION 0.3.0 LANGUAGES CXX)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
   message(FATAL_ERROR "Use an out-of-source build directory (see CMakePresets.json).")
@@ -74,7 +74,7 @@ if(WIN32)
 endif()
 
 add_executable(rtk_cli apps/rtk_cli.cpp apps/rinex_inspect.cpp apps/navigation_inspect.cpp)
-target_compile_definitions(rtk_cli PRIVATE RTK_PROGRAM_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(rtk_cli PRIVATE ORBITFIX_VERSION="${PROJECT_VERSION}")
 target_link_libraries(rtk_cli PRIVATE rtk::engine rtk::estimation rtk::quality rtk::sync rtk::decode nlohmann_json::nlohmann_json rtk_build_options)
 set_target_properties(rtk_cli PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
